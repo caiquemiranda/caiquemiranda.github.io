@@ -1,0 +1,25 @@
+---
+import { rotaProjeto } from '@/i18n/rotas';
+import { textos, type Idioma } from '@/i18n/textos';
+import { listarProjetos } from '@/lib/projetos';
+
+interface Props {
+  idioma: Idioma;
+  nivelTitulo?: 'h2' | 'h3';
+}
+
+const { idioma, nivelTitulo: Titulo = 'h2' } = Astro.props;
+const projetos = await listarProjetos(idioma);
+---
+
+{projetos.map(({ slug, data }) => (
+  <article>
+    <Titulo>
+      <a href={rotaProjeto(slug)[idioma]}>{data.titulo}</a>
+    </Titulo>
+    <p>{data.resumo}</p>
+    <p>
+      {textos[idioma].situacao[data.situacao]}. {data.tecnologias.join(', ')}.
+    </p>
+  </article>
+))}

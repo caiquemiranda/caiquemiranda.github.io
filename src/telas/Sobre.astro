@@ -1,0 +1,14 @@
+---
+import { rotas } from '@/i18n/rotas';
+import { textos, type Idioma } from '@/i18n/textos';
+import Base from '@/layouts/Base.astro';
+
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = textos[idioma];
+---
+
+<!-- Volta a ser indexada quando o conteúdo real entrar. -->
+<Base idioma={idioma} enderecos={rotas.sobre} titulo={t.sobre} indexar={false}>
+  <h1>{t.sobre}</h1>
+  <p>{t.sobreEmBreve}</p>
+</Base>

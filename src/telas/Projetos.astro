@@ -1,0 +1,15 @@
+---
+import ListaProjetos from '@/components/ListaProjetos.astro';
+import { rotas } from '@/i18n/rotas';
+import { textos, type Idioma } from '@/i18n/textos';
+import Base from '@/layouts/Base.astro';
+
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = textos[idioma];
+---
+
+<Base idioma={idioma} enderecos={rotas.projetos} titulo={t.projetos} descricao={t.introProjetos}>
+  <h1>{t.projetos}</h1>
+  <p>{t.introProjetos}</p>
+  <ListaProjetos idioma={idioma} />
+</Base>

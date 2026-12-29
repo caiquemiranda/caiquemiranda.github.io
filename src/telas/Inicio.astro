@@ -1,0 +1,24 @@
+---
+import ListaProjetos from '@/components/ListaProjetos.astro';
+import { rotas } from '@/i18n/rotas';
+import { textos, type Idioma } from '@/i18n/textos';
+import Base from '@/layouts/Base.astro';
+import { perfil } from '@/lib/perfil';
+
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = textos[idioma];
+---
+
+<Base idioma={idioma} enderecos={rotas.inicio}>
+  <h1>{t.chamada}</h1>
+  <p>
+    <strong>{perfil.nome}</strong>, {t.foco}.
+  </p>
+  <p>
+    <a href={rotas.projetos[idioma]}>{t.verProjetos}</a>
+    <a href={perfil.github}>GitHub</a>
+    <a href={perfil.linkedin}>LinkedIn</a>
+  </p>
+  <h2>{t.projetos}</h2>
+  <ListaProjetos idioma={idioma} nivelTitulo="h3" />
+</Base>

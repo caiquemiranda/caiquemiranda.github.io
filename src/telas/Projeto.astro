@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { rotaProjeto } from '@/i18n/rotas';
+import { textos, type Idioma } from '@/i18n/textos';
+import Base from '@/layouts/Base.astro';
+import type { Projeto } from '@/lib/projetos';
+
+interface Props {
+  idioma: Idioma;
+  projeto: Projeto;
+}
+
+const { idioma, projeto } = Astro.props;
+const { data, slug } = projeto;
+const t = textos[idioma];
+const { Content } = await render(projeto);
+---
+
+<Base idioma={idioma} enderecos={rotaProjeto(slug)} titulo={data.titulo} descricao={data.resumo}>
+  <article>
+    <h1>{data.titulo}</h1>
+    <p>
+      {data.tipo}. {t.situacao[data.situacao]}.
+    </p>
+    <p>
+      {data.codigo && <a href={data.codigo}>{t.codigo}</a>}
+      {data.demo && <a href={data.demo}>{t.demo}</a>}
+    </p>
+    {data.imagem && (
+      <Image
+        src={data.imagem.arquivo}
+        alt={data.imagem.descricao}
+        widths={[480, 960, 1440]}
+        sizes="(max-width: 60rem) 100vw, 60rem"
+        loading="eager"
+        fetchpriority="high"
+      />
+    )}
+    <h2>{t.problema}</h2>
+    <p>{data.problema}</p>
+    <h2>{t.solucao}</h2>
+    <p>{data.solucao}</p>
+    <h2>{t.tecnologias}</h2>
+    <ul>
+      {data.tecnologias.map((nome) => (
+        <li>{nome}</li>
+      ))}
+    </ul>
+    <Content />
+  </article>
+</Base>
