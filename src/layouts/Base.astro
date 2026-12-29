@@ -26,7 +26,7 @@ const atual = (caminho: string) =>
 ---
 
 <!doctype html>
-<html lang={t.lang}>
+<html lang={t.lang} data-tema="escuro">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -59,14 +59,11 @@ const atual = (caminho: string) =>
     <script is:inline>
       // Antes da primeira pintura, para a página não piscar no tema errado.
       (() => {
-        let salvo = null;
         try {
-          salvo = localStorage.getItem('tema');
+          document.documentElement.dataset.tema = localStorage.getItem('tema') ?? 'escuro';
         } catch {
-          // Armazenamento bloqueado: usa a preferência do sistema.
+          // Armazenamento bloqueado: fica no tema padrão, o escuro.
         }
-        const escuro = matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.tema = salvo ?? (escuro ? 'escuro' : 'claro');
       })();
     </script>
   </head>
@@ -112,7 +109,6 @@ const atual = (caminho: string) =>
     <script>
       const raiz = document.documentElement;
       const botao = document.querySelector<HTMLButtonElement>('#tema');
-      const sistema = matchMedia('(prefers-color-scheme: dark)');
 
       function aplicar(tema: string) {
         raiz.dataset['tema'] = tema;
@@ -122,15 +118,8 @@ const atual = (caminho: string) =>
           botao.hidden = false;
         }
       }
-      function salvo() {
-        try {
-          return localStorage.getItem('tema');
-        } catch {
-          return null;
-        }
-      }
 
-      aplicar(raiz.dataset['tema'] ?? 'claro');
+      aplicar(raiz.dataset['tema'] ?? 'escuro');
       botao?.addEventListener('click', () => {
         const novo = raiz.dataset['tema'] === 'escuro' ? 'claro' : 'escuro';
         aplicar(novo);
@@ -139,9 +128,6 @@ const atual = (caminho: string) =>
         } catch {
           // Sem armazenamento, a escolha vale só para esta página.
         }
-      });
-      sistema.addEventListener('change', (e) => {
-        if (!salvo()) aplicar(e.matches ? 'escuro' : 'claro');
       });
     </script>
   </body>
