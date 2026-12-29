@@ -44,6 +44,18 @@ const atual = (caminho: string) =>
     ) : (
       <meta name="robots" content="noindex" />
     )}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={perfil.nome} />
+    <meta property="og:title" content={titulo ?? `${perfil.nome} | ${t.foco}`} />
+    <meta property="og:description" content={descricao ?? `${t.foco}.`} />
+    <meta property="og:url" content={absoluto(enderecos[idioma])} />
+    <meta property="og:locale" content={idioma === 'pt' ? 'pt_BR' : 'en_US'} />
+    <meta property="og:image" content={absoluto(`/compartilhar-${idioma}.png`)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.demonstracao.planta} />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       // Antes da primeira pintura, para a página não piscar no tema errado.
       (() => {
