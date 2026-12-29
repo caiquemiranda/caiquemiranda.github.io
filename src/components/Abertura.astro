@@ -1,0 +1,494 @@
+---
+import { equipamentos, historia } from '@/dados/demonstracao';
+import { textos, type Idioma } from '@/i18n/textos';
+import { perfil } from '@/lib/perfil';
+import Ladder from './Ladder.astro';
+import Planta from './Planta.astro';
+
+const { idioma } = Astro.props as { idioma: Idioma };
+const t = textos[idioma];
+const d = t.demonstracao;
+const bomba = equipamentos.find((e) => e.codigo === historia.codigo)?.textos[idioma];
+if (!bomba) throw new Error(`Equipamento ${historia.codigo} não encontrado.`);
+const nome = `${bomba.nome} ${historia.codigo}`;
+
+// Textos que o script troca durante a animação
+const dinamicos = JSON.stringify({ lang: t.lang, estados: d.estados, etiquetas: d.etiquetas });
+---
+
+<div class="palco" data-clima="verde" data-textos={dinamicos}>
+  <div class="luzes" aria-hidden="true">
+    <i></i>
+    <i></i>
+    <i></i>
+  </div>
+  <div class="largura">
+    <div class="abertura">
+      <div>
+        <h1>
+          {t.chamada.inicio} <span class="azul">{t.verbos.localizar}</span>,{' '}
+          <span class="laranja">{t.verbos.analisar}</span> {t.chamada.juncao}{' '}
+          <span class="verde">{t.verbos.resolver}</span>
+        </h1>
+        <p class="quem">
+          <strong>{perfil.nome}</strong>, {t.foco}.
+        </p>
+        <div class="botoes">
+          <a href="#projetos">{t.verProjetos}</a>
+          <a href={perfil.github}>GitHub</a>
+          <a href={perfil.linkedin}>LinkedIn</a>
+        </div>
+      </div>
+      <Planta descricao={d.planta} etiqueta={d.etiquetas.parada} />
+      <div class="controle">
+        <small>{d.aviso}</small>
+        <button type="button" data-pausar={d.pausar} data-reproduzir={d.reproduzir}>
+          {d.pausar}
+        </button>
+      </div>
+    </div>
+
+    <section class="linha" aria-label={d.titulo}>
+      <div class="passo vivo operar">
+        <h2>
+          <button type="button" aria-current="step">
+            {d.operar}
+          </button>
+        </h2>
+        <div class="corpo">
+          <Ladder t={d} />
+          <dl class="leitura" aria-hidden="true">
+            <div>
+              <dt>{d.nivel}</dt>
+              <dd data-leitura="nivel">{historia.nivelInicial}%</dd>
+            </div>
+            <div>
+              <dt>{d.corrente}</dt>
+              <dd data-leitura="corrente">
+                {(0).toLocaleString(t.lang, { minimumFractionDigits: 1 })} A
+              </dd>
+            </div>
+            <div>
+              <dt>{bomba.nome}</dt>
+              <dd data-leitura="estado">{d.estados.parada}</dd>
+            </div>
+          </dl>
+          <p class="so-leitor">{d.resumo}</p>
+        </div>
+      </div>
+
+      <div class="passo localizar">
+        <h2>
+          <button type="button">{d.localizar}</button>
+        </h2>
+        <div class="corpo">
+          <div class="busca" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18">
+              <circle cx="8.5" cy="8.5" r="5.5"></circle>
+              <path d="m13 13 4 4"></path>
+            </svg>
+            <span>{historia.codigo}</span>
+            <i></i>
+          </div>
+          <div class="achado">
+            <strong>{nome}</strong>
+            <p>{bomba.local}</p>
+            <p>{d.caminho}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="passo analisar">
+        <h2>
+          <button type="button">{d.analisar}</button>
+        </h2>
+        <div class="corpo">
+          <div class="barras" aria-hidden="true">
+            {Array.from({ length: 72 }, (_, hora) => (
+              <i class:list={{ falha: historia.falhas.includes(hora), visto: true }} />
+            ))}
+          </div>
+          <div class="dias" aria-hidden="true">
+            {[1, 2, 3].map((dia) => (
+              <span>
+                {d.dia} {dia}
+              </span>
+            ))}
+          </div>
+          <div class="conclusao">
+            <strong>{d.desarmes(historia.falhas.length)}</strong>
+            <p>{bomba.analise}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="passo resolver">
+        <h2>
+          <button type="button">{d.resolver}</button>
+        </h2>
+        <div class="corpo">
+          <dl class="os">
+            {[
+              [t.sistemas.equipamento, nome],
+              [t.sistemas.ocorrencia, d.desarmes(historia.falhas.length)],
+              [t.sistemas.acao, bomba.acao],
+            ].map(([rotulo, valor]) => (
+              <div>
+                <dt>{rotulo}</dt>
+                <dd>{valor}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="criada">
+            <svg viewBox="0 0 20 20" width="20" aria-hidden="true">
+              <path d="m4 10.5 4 4 8-9"></path>
+            </svg>
+            {d.criada}
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  import '@/scripts/abertura';
+</script>
+
+<style>
+  .palco {
+    --cor-bomba: var(--suave);
+    position: relative;
+  }
+  /* A luz atrás da planta muda com a situação da bomba. */
+  .luzes {
+    position: absolute;
+    z-index: -1;
+    inset: -5rem 0 auto 30%;
+    height: 46rem;
+    pointer-events: none;
+  }
+  .luzes i {
+    --cor: var(--verde);
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s;
+    background: radial-gradient(closest-side, var(--cor), transparent);
+  }
+  .luzes i:nth-child(2) {
+    --cor: var(--azul);
+  }
+  .luzes i:nth-child(3) {
+    --cor: var(--laranja);
+  }
+  [data-clima='verde'] i:nth-child(1),
+  [data-clima='azul'] i:nth-child(2),
+  [data-clima='laranja'] i:nth-child(3) {
+    opacity: 0.2;
+  }
+  .abertura {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1rem;
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 4.55vw, 5.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.05em;
+  }
+  /* O verbo é sublinhado durante a etapa dele. */
+  h1 span {
+    padding-bottom: 0.02em;
+    background: linear-gradient(currentColor, currentColor) 0 100% /
+      calc(var(--progresso, 0) * 100%) 0.07em no-repeat;
+  }
+  .quem {
+    font-size: 1.25rem;
+    line-height: 1.4;
+    margin: 1.4rem 0 1.6rem;
+    max-width: 34ch;
+    color: var(--suave);
+  }
+  .quem strong {
+    color: var(--texto);
+    font-weight: 600;
+  }
+  .controle {
+    position: absolute;
+    right: 0;
+    bottom: 1rem;
+    display: grid;
+    justify-items: end;
+    gap: 0.5rem;
+  }
+  .controle small {
+    padding: 0.1rem 0.7rem;
+    border-radius: 99px;
+    background: var(--fundo);
+    color: var(--suave);
+    font-size: 0.9375rem;
+  }
+  .controle button {
+    min-width: 7rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--linha);
+    border-radius: 99px;
+    background: var(--superficie);
+    font-size: 1rem;
+  }
+  .controle button:hover {
+    border-color: var(--texto);
+  }
+  .linha {
+    display: grid;
+    grid-template: auto 1fr / repeat(4, minmax(0, 1fr));
+    margin-top: 0.75rem;
+    border: 1px solid var(--linha);
+    border-radius: 1.5rem;
+    background: var(--superficie);
+    overflow: hidden;
+  }
+  .passo {
+    display: contents;
+  }
+  .operar {
+    --cor-texto: var(--texto);
+    --cor: var(--texto);
+  }
+  .localizar {
+    --cor-texto: var(--azul-texto);
+    --cor: var(--azul);
+  }
+  .analisar {
+    --cor-texto: var(--laranja-texto);
+    --cor: var(--laranja);
+  }
+  .resolver {
+    --cor-texto: var(--verde-texto);
+    --cor: var(--verde);
+  }
+  .passo + .passo > * {
+    border-left: 1px solid var(--linha);
+  }
+  h2 {
+    grid-row: 1;
+    font-size: 1.1875rem;
+    letter-spacing: -0.01em;
+  }
+  h2 button {
+    position: relative;
+    width: 100%;
+    min-height: 3.2rem;
+    padding: 1rem clamp(1rem, 1.7vw, 1.6rem) 0.6rem;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    text-align: left;
+    color: var(--suave);
+  }
+  h2 button:hover {
+    color: var(--texto);
+  }
+  h2 button:focus-visible {
+    outline-offset: -5px;
+  }
+  h2 button::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--cor);
+    transform: scaleX(var(--progresso, 0));
+    transform-origin: 0 0;
+  }
+  .vivo h2 button {
+    color: var(--cor-texto);
+  }
+  .corpo {
+    grid-row: 2;
+    min-height: 12.6rem;
+    padding: 0.2rem clamp(1rem, 1.7vw, 1.6rem) 1.4rem;
+    color: var(--suave);
+    transition: color 0.3s;
+  }
+  .vivo .corpo {
+    color: var(--texto);
+  }
+  .corpo strong {
+    display: block;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .corpo p {
+    margin-top: 0.3rem;
+    color: var(--suave);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+  .corpo svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .leitura {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1.2fr;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+  dt {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    color: var(--suave);
+  }
+  dd {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .leitura dd {
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  [data-situacao='ligada'] {
+    color: var(--verde-texto);
+  }
+  [data-situacao='desarmada'] {
+    color: var(--laranja-texto);
+  }
+  .busca {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 3rem;
+    margin: 0.2rem 0 1rem;
+    padding: 0 1rem;
+    border: 1px solid var(--linha);
+    border-radius: 99px;
+    background: var(--fundo);
+  }
+  .busca span {
+    font: 400 1.05rem var(--mono);
+  }
+  .busca i {
+    width: 2px;
+    height: 1.2rem;
+    margin-left: -0.45rem;
+    background: var(--azul);
+    opacity: 0;
+  }
+  .barras {
+    display: flex;
+    align-items: end;
+    gap: 2px;
+    height: 3.6rem;
+    margin: 0.2rem 0 0.3rem;
+  }
+  .barras i {
+    flex: 1;
+    height: 26%;
+    border-radius: 2px;
+    background: var(--linha);
+  }
+  .barras .falha.visto {
+    height: 100%;
+    background: var(--laranja);
+  }
+  .barras .agora {
+    background: var(--texto);
+  }
+  .dias {
+    display: flex;
+    margin-bottom: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--suave);
+  }
+  .dias span {
+    flex: 1;
+  }
+  .os {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .corpo .criada {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-weight: 600;
+    color: var(--verde-texto);
+  }
+  .so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* Sem espaço para quatro colunas, os títulos viram abas. */
+  @media (max-width: 70rem) {
+    .linha {
+      grid-template-rows: auto auto;
+    }
+    h2 {
+      border-bottom: 1px solid var(--linha);
+    }
+    .passo .corpo {
+      display: none;
+      grid-column: 1/-1;
+      min-height: 15rem;
+      padding-top: 1.1rem;
+      border-left: 0;
+    }
+    .vivo .corpo {
+      display: block;
+    }
+  }
+  @media (max-width: 62rem) {
+    .abertura {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .luzes {
+      inset: 12rem 0 auto;
+    }
+  }
+  @media (max-width: 44rem) {
+    h1 {
+      line-height: 1.05;
+    }
+    h2 {
+      font-size: 1rem;
+    }
+    h2 button {
+      padding: 0.9rem 0.2rem 0.7rem;
+      text-align: center;
+    }
+    .controle {
+      position: static;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+  @media (scripting: none) {
+    .controle button {
+      display: none;
+    }
+    .passo .corpo {
+      display: block;
+    }
+  }
+  @media (scripting: none) and (max-width: 70rem) {
+    .linha {
+      display: block;
+    }
+  }
+</style>

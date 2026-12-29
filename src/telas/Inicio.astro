@@ -1,13 +1,11 @@
 ---
+import Abertura from '@/components/Abertura.astro';
 import Camadas from '@/components/Camadas.astro';
 import CartaoSistema from '@/components/CartaoSistema.astro';
-import Demonstracao from '@/components/Demonstracao.astro';
 import ListaProjetos from '@/components/ListaProjetos.astro';
-import Planta from '@/components/Planta.astro';
 import { rotas } from '@/i18n/rotas';
 import { textos, type Idioma } from '@/i18n/textos';
 import Base from '@/layouts/Base.astro';
-import { perfil } from '@/lib/perfil';
 import { listarProjetos } from '@/lib/projetos';
 
 const { idioma } = Astro.props as { idioma: Idioma };
@@ -18,27 +16,7 @@ const outros = projetos.filter((p) => p.data.area !== 'industrial');
 ---
 
 <Base idioma={idioma} enderecos={rotas.inicio}>
-  <div class="largura">
-    <div class="abertura">
-      <div>
-        <h1>
-          {t.chamada.inicio} <span class="azul">{t.verbos.localizar}</span>,{' '}
-          <span class="laranja">{t.verbos.analisar}</span> {t.chamada.juncao}{' '}
-          <span class="verde">{t.verbos.resolver}</span>
-        </h1>
-        <p class="quem">
-          <strong>{perfil.nome}</strong>, {t.foco}.
-        </p>
-        <div class="botoes">
-          <a href="#projetos">{t.verProjetos}</a>
-          <a href={perfil.github}>GitHub</a>
-          <a href={perfil.linkedin}>LinkedIn</a>
-        </div>
-      </div>
-      <Planta descricao={t.demonstracao.planta} />
-    </div>
-    <Demonstracao idioma={idioma} />
-  </div>
+  <Abertura idioma={idioma} />
 
   <div id="projetos">
     {industriais.length > 0 && (
@@ -77,29 +55,6 @@ const outros = projetos.filter((p) => p.data.area !== 'industrial');
 </Base>
 
 <style>
-  .abertura {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 1rem;
-    align-items: center;
-    padding-top: clamp(1rem, 3vh, 2.5rem);
-  }
-  h1 {
-    font-size: clamp(2.6rem, 4.55vw, 5.2rem);
-    line-height: 0.99;
-    letter-spacing: -0.05em;
-  }
-  .quem {
-    font-size: 1.25rem;
-    line-height: 1.4;
-    margin: 1.5rem 0 1.75rem;
-    max-width: 34ch;
-    color: var(--suave);
-  }
-  .quem strong {
-    color: var(--texto);
-    font-weight: 600;
-  }
   .sistemas {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -133,7 +88,6 @@ const outros = projetos.filter((p) => p.data.area !== 'industrial');
     color: var(--suave);
   }
   @media (max-width: 62rem) {
-    .abertura,
     .nuvem {
       grid-template-columns: minmax(0, 1fr);
     }

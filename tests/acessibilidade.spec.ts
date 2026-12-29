@@ -2,13 +2,16 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { paginas } from './paginas';
 
-for (const tema of ['light', 'dark'] as const) {
+for (const tema of ['claro', 'escuro']) {
   for (const largura of [1280, 360]) {
     test.describe(`${tema}, ${largura}px`, () => {
-      test.use({ colorScheme: tema, viewport: { width: largura, height: 800 } });
+      test.use({ viewport: { width: largura, height: 800 } });
 
       for (const pagina of paginas) {
         test(pagina, async ({ page }) => {
+          await page.addInitScript((valor) => {
+            localStorage.setItem('tema', valor);
+          }, tema);
           await page.goto(pagina);
           const { violations } = await new AxeBuilder({ page }).analyze();
           expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target)}`)).toEqual([]);

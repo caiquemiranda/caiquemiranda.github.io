@@ -1,0 +1,80 @@
+---
+import type { Textos } from '@/i18n/textos';
+
+const { t } = Astro.props as { t: Textos['demonstracao'] };
+
+const contatos = [
+  { nome: 'auto', x: 50, rotulo: t.automatico },
+  { nome: 'nivel', x: 136, rotulo: t.nivelBaixo },
+  { nome: 'falha', x: 222, rotulo: t.falha },
+];
+const fios = ['M6 64H40', 'M60 64H126', 'M146 64H212', 'M232 64H276', 'M316 64H334'];
+---
+
+<svg class="ladder" viewBox="0 0 340 104" role="img" aria-label={t.ladder}>
+  <path class="trilho" d="M5 12v88M335 12v88"></path>
+  {fios.map((d) => (
+    <>
+      <path class="condutor" d={d} />
+      <path class="condutor energia" pathLength="1" d={d} />
+    </>
+  ))}
+  {contatos.map(({ nome, x, rotulo }) => (
+    <g class:list={['contato', { ligado: nome === 'falha' }]} data-contato={nome}>
+      <rect x={x - 10} y="46" width="20" height="36" />
+      <path d={`M${x - 10} 46v36M${x + 10} 46v36`} />
+      {/* O traço marca o contato normalmente fechado. */}
+      {nome === 'falha' && <path d={`M${x - 14} 84L${x + 14} 44`} />}
+      <text x={x} y="30">
+        {rotulo}
+      </text>
+    </g>
+  ))}
+  <g class="contato" data-contato="bobina">
+    <circle cx="296" cy="64" r="16"></circle>
+    <path d="M287 48a20 20 0 0 0 0 32M305 48a20 20 0 0 1 0 32"></path>
+    <text x="296" y="30">
+      BB-02
+    </text>
+  </g>
+</svg>
+
+<style>
+  .ladder {
+    width: 100%;
+    max-width: 26rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  text {
+    fill: currentColor;
+    stroke: none;
+    font: 500 15px var(--letra);
+    text-anchor: middle;
+  }
+  .trilho {
+    stroke-width: 4;
+  }
+  .condutor {
+    stroke: var(--linha);
+    stroke-width: 4;
+    stroke-linecap: butt;
+  }
+  .energia {
+    stroke: var(--verde);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .contato :is(rect, circle) {
+    stroke: none;
+  }
+  .contato.ligado :is(rect, circle) {
+    fill: color-mix(in srgb, var(--verde) 45%, transparent);
+  }
+  .contato.alarme rect {
+    fill: var(--laranja);
+  }
+</style>
