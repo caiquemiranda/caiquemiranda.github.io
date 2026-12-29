@@ -1,0 +1,25 @@
+/*
+ * Fonte reserva com as medidas da Host Grotesk. Sem isso, o texto muda de tamanho
+ * quando a fonte termina de carregar e empurra a página.
+ * Medidas comparadas com a Arial; a Liberation Sans tem a mesma largura e atende o Linux.
+ */
+@font-face {
+  font-family: 'Host Reserva';
+  font-weight: 300 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 103.1%;
+  ascent-override: 98.9%;
+  descent-override: 31%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Host Reserva';
+  font-weight: 501 800;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 95.8%;
+  ascent-override: 106.5%;
+  descent-override: 33.4%;
+  line-gap-override: 0%;
+}

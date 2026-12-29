@@ -20,7 +20,7 @@
   --par-t: #fff;
   --par-l: #d6ddec;
   --par-r: #bcc7de;
-  --letra: 'Host Grotesk Variable', system-ui, sans-serif;
+  --letra: 'Host Grotesk Variable', 'Host Reserva', system-ui, sans-serif;
   --mono: 'JetBrains Mono', monospace;
   color-scheme: light;
 }

@@ -1,7 +1,9 @@
 ---
 import '@fontsource-variable/host-grotesk/wght.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
+import '@/styles/fontes.css';
 import '@/styles/base.css';
+import fonte from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
 import Marca from '@/components/Marca.astro';
 import { rotas, type Enderecos } from '@/i18n/rotas';
 import { textos, type Idioma } from '@/i18n/textos';
@@ -30,6 +32,7 @@ const atual = (caminho: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo ? `${titulo} | ${perfil.nome}` : `${perfil.nome} | ${t.foco}`}</title>
     <meta name="description" content={descricao ?? `${perfil.nome}. ${t.foco}.`} />
+    <link rel="preload" href={fonte} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {indexar ? (
       <>
