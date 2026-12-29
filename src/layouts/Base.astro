@@ -1,5 +1,8 @@
 ---
+import '@fontsource-variable/host-grotesk/wght.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
 import '@/styles/base.css';
+import Marca from '@/components/Marca.astro';
 import { rotas, type Enderecos } from '@/i18n/rotas';
 import { textos, type Idioma } from '@/i18n/textos';
 import { perfil } from '@/lib/perfil';
@@ -16,7 +19,8 @@ const { idioma, enderecos, titulo, descricao, indexar = true } = Astro.props;
 const t = textos[idioma];
 const outro: Idioma = idioma === 'pt' ? 'en' : 'pt';
 const absoluto = (caminho: string) => new URL(caminho, Astro.site).href;
-const atual = (caminho: string) => (caminho === enderecos[idioma] ? ('page' as const) : undefined);
+const atual = (caminho: string) =>
+  indexar && caminho === enderecos[idioma] ? ('page' as const) : undefined;
 ---
 
 <!doctype html>
@@ -37,13 +41,27 @@ const atual = (caminho: string) => (caminho === enderecos[idioma] ? ('page' as c
     ) : (
       <meta name="robots" content="noindex" />
     )}
+    <script is:inline>
+      // Antes da primeira pintura, para a página não piscar no tema errado.
+      (() => {
+        let salvo = null;
+        try {
+          salvo = localStorage.getItem('tema');
+        } catch {
+          // Armazenamento bloqueado: usa a preferência do sistema.
+        }
+        const escuro = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.tema = salvo ?? (escuro ? 'escuro' : 'claro');
+      })();
+    </script>
   </head>
   <body>
     <a class="pular" href="#conteudo">
       {t.pularConteudo}
     </a>
-    <header>
-      <a href={rotas.inicio[idioma]} aria-current={atual(rotas.inicio[idioma])}>
+    <header class="largura topo">
+      <a class="marca" href={rotas.inicio[idioma]} aria-current={atual(rotas.inicio[idioma])}>
+        <Marca />
         {perfil.nome}
       </a>
       <nav aria-label={t.navegacao}>
@@ -58,16 +76,123 @@ const atual = (caminho: string) => (caminho === enderecos[idioma] ? ('page' as c
           {t.outroIdioma}
         </a>
       </nav>
+      <button
+        id="tema"
+        type="button"
+        hidden
+        data-claro={t.temaClaro}
+        data-escuro={t.temaEscuro}
+      ></button>
     </header>
     <main id="conteudo" tabindex="-1">
       <slot />
     </main>
-    <footer id="contato">
-      <h2>{t.contato}</h2>
-      <nav aria-label={t.contato}>
+    <footer id="contato" class="largura secao">
+      <h2 class="titulo">{t.contato}</h2>
+      <div class="botoes">
         <a href={perfil.linkedin}>LinkedIn</a>
         <a href={perfil.github}>GitHub</a>
-      </nav>
+      </div>
     </footer>
+    <script>
+      const raiz = document.documentElement;
+      const botao = document.querySelector<HTMLButtonElement>('#tema');
+      const sistema = matchMedia('(prefers-color-scheme: dark)');
+
+      function aplicar(tema: string) {
+        raiz.dataset['tema'] = tema;
+        if (botao) {
+          botao.textContent =
+            (tema === 'escuro' ? botao.dataset['claro'] : botao.dataset['escuro']) ?? '';
+          botao.hidden = false;
+        }
+      }
+      function salvo() {
+        try {
+          return localStorage.getItem('tema');
+        } catch {
+          return null;
+        }
+      }
+
+      aplicar(raiz.dataset['tema'] ?? 'claro');
+      botao?.addEventListener('click', () => {
+        const novo = raiz.dataset['tema'] === 'escuro' ? 'claro' : 'escuro';
+        aplicar(novo);
+        try {
+          localStorage.setItem('tema', novo);
+        } catch {
+          // Sem armazenamento, a escolha vale só para esta página.
+        }
+      });
+      sistema.addEventListener('change', (e) => {
+        if (!salvo()) aplicar(e.matches ? 'escuro' : 'claro');
+      });
+    </script>
   </body>
 </html>
+
+<style>
+  .topo {
+    display: flex;
+    align-items: center;
+    gap: 0 clamp(0.8rem, 2.2vw, 2rem);
+    padding-block: 1rem;
+    font-size: 1rem;
+  }
+  .topo a,
+  .topo button {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    white-space: nowrap;
+  }
+  .topo button[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+    min-width: 7.5rem;
+  }
+  .topo a {
+    text-decoration: none;
+  }
+  .topo a[aria-current]:not(.marca) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  .marca {
+    margin-right: auto;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  nav {
+    display: flex;
+    gap: inherit;
+  }
+  .topo button {
+    padding: 0 1rem;
+    border: 1px solid var(--linha);
+    border-radius: 99px;
+    background: var(--superficie);
+  }
+  .topo button:hover {
+    border-color: var(--texto);
+  }
+  footer {
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  footer .titulo {
+    margin-bottom: 1.75rem;
+  }
+  @media (max-width: 44rem) {
+    .topo {
+      flex-wrap: wrap;
+    }
+    nav {
+      order: 1;
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+</style>

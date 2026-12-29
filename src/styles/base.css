@@ -1,39 +1,186 @@
-/* Estilo mínimo. A identidade visual entra no PR de design. */
 :root {
-  color-scheme: light dark;
-  color: light-dark(#0b1328, #eef2fc);
-  background: light-dark(#ffffff, #0a1022);
+  --fundo: #f3f5f9;
+  --superficie: #fff;
+  --texto: #0b1328;
+  --suave: #525d78;
+  --linha: #d3d9e6;
+  /* Cor cheia para formas; a versão -texto tem contraste para letras. */
+  --azul: #2450ff;
+  --azul-texto: #2145e0;
+  --laranja: #ff5b24;
+  --laranja-texto: #b93a0b;
+  --verde-texto: #08744a;
+  --piso: #e3e8f3;
+  --laje: #c3ccdf;
+  --sala: #edf0f8;
+  --sala-ativa: #cfdaff;
+  --obj-t: #fff;
+  --obj-l: #c9d2e6;
+  --obj-r: #aab6d1;
+  --par-t: #fff;
+  --par-l: #d6ddec;
+  --par-r: #bcc7de;
+  --letra: 'Host Grotesk Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  color-scheme: light;
+}
+:root[data-tema='escuro'] {
+  --fundo: #0a1022;
+  --superficie: #141d36;
+  --texto: #eef2fc;
+  --suave: #a6b2cf;
+  --linha: #2a3658;
+  --azul: #5c7dff;
+  --azul-texto: #9db2ff;
+  --laranja: #ff7443;
+  --laranja-texto: #ff9a75;
+  --verde-texto: #5fdcaa;
+  --piso: #17213e;
+  --laje: #0f1730;
+  --sala: #1c2848;
+  --sala-ativa: #2b3f8c;
+  --obj-t: #5a6a96;
+  --obj-l: #36446d;
+  --obj-r: #293558;
+  --par-t: #6f80b0;
+  --par-l: #3a4975;
+  --par-r: #2d3a61;
+  color-scheme: dark;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 body {
-  max-width: 60rem;
-  margin: auto;
-  padding: 1rem 1.25rem 4rem;
-  font:
-    1.0625rem/1.6 system-ui,
-    sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 1.125rem/1.55 var(--letra);
 }
-a {
-  color: light-dark(#1d3fd1, #a9baff);
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }
 img {
-  max-width: 100%;
   height: auto;
 }
-header,
-nav {
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  color: var(--azul-texto);
+}
+:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.largura {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+.secao {
+  padding-top: clamp(5rem, 10vw, 9.5rem);
+}
+.titulo {
+  font-size: clamp(2.2rem, 4.6vw, 4.4rem);
+  letter-spacing: -0.045em;
+  max-width: 18ch;
+}
+.intro {
+  color: var(--suave);
+  max-width: 54ch;
+  font-size: 1.25rem;
+  margin-top: 1.1rem;
+}
+.azul {
+  color: var(--azul-texto);
+}
+.laranja {
+  color: var(--laranja-texto);
+}
+.verde {
+  color: var(--verde-texto);
+}
+.botoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  gap: 0.55rem;
 }
-header {
-  justify-content: space-between;
+.botoes a {
+  min-height: 3.2rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1.4rem;
+  border: 1px solid var(--linha);
+  border-radius: 99px;
+  background: var(--superficie);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s;
 }
-header a,
-footer a {
-  display: inline-block;
-  padding-block: 0.5rem;
+.botoes a:hover {
+  color: var(--texto);
+  border-color: var(--texto);
+}
+.botoes a:first-child {
+  background: var(--texto);
+  border-color: var(--texto);
+  color: var(--fundo);
+}
+.pular {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--texto);
+  color: var(--fundo);
 }
 .pular:not(:focus) {
-  position: absolute;
   clip-path: inset(50%);
+}
+@media (max-width: 44rem) {
+  .botoes {
+    gap: 0.4rem;
+  }
+  .botoes a {
+    padding: 0 1.05rem;
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
 }
