@@ -1,21 +1,39 @@
 ---
-import { equipamentos, type Sala } from '@/dados/demonstracao';
-import { criarIso } from '@/lib/iso';
+import { historia } from '@/dados/demonstracao';
+import { agua, alvo, camera, iso, posicaoTanque } from '@/lib/cena';
 
 interface Props {
   descricao: string;
+  etiqueta: string;
 }
 
-const { ponto, pontos, caixa, cilindro, parede, desenhar } = criarIso(38, 400, 95);
+const { ponto, pontos, caixa, cilindro, parede, desenhar } = iso;
 const alta = 0.95;
 const baixa = 0.22;
 
-const salas: Record<Sala, [number, number, number, number]> = {
+const salas: Record<string, [number, number, number, number]> = {
   bombas: [0, 0, 6, 10],
   eletrica: [6, 0, 11, 4.5],
   producao: [6, 4.5, 11, 10],
   deposito: [11, 0, 16, 10],
 };
+
+// Primeiro quadro da animação: câmera perto da bomba, ainda parada.
+const inicio = camera(1);
+const nivel = agua(historia.nivelInicial);
+
+const tanque = cilindro([...posicaoTanque.centro, 0], posicaoTanque.raio, posicaoTanque.altura);
+tanque.svg +=
+  `<path class="agua agua-frente" d="${nivel.frente}"/>` +
+  `<path class="agua-sombra" d="${nivel.sombra}"/>` +
+  `<ellipse class="agua-topo" cx="${nivel.topo.cx}" cy="${nivel.topo.cy}" rx="${nivel.topo.rx}" ry="${nivel.topo.ry}"/>`;
+
+const base = caixa([2, 3.1, 0], [1.5, 0.9, 0.3]);
+const bomba = cilindro([2.75, 3.5, 0.3], 0.34, 0.5, 'bomba');
+const [giroX, giroY] = ponto(2.75, 3.5, 0.8);
+bomba.svg += `<ellipse class="giro" cx="${giroX}" cy="${giroY}" rx="10" ry="5.8" pathLength="4"/>`;
+// A bomba fica sobre a base, então é desenhada depois dela.
+bomba.fundo = base.fundo + 0.01;
 
 const pecas = desenhar([
   // Paredes externas e divisórias, com vãos nas portas
@@ -30,11 +48,12 @@ const pecas = desenhar([
   parede(16, 0, 16, 10.16, baixa),
   parede(0, 10, 7.6, 10, baixa),
   parede(9.4, 10, 16, 10, baixa),
-  // Casa de bombas: tanque, tubo, bomba, válvula e bancada
-  cilindro([1.4, 1.5, 0], 0.85, 1.5),
+  // Casa de bombas: tanque, tubos, bomba, válvula e bancada
+  tanque,
   caixa([2.2, 1.38, 0.25], [3.1, 0.24, 0.24]),
-  caixa([2, 3.1, 0], [1.5, 0.9, 0.3]),
-  cilindro([2.75, 3.5, 0.3], 0.34, 0.5),
+  caixa([2.63, 1.62, 0.25], [0.24, 1.5, 0.24]),
+  base,
+  bomba,
   cilindro([4.5, 1.5, 0.45], 0.24, 0.4),
   caixa([1, 7.6, 0], [3.2, 1.3, 0.5]),
   // Sala elétrica: quadros
@@ -50,18 +69,22 @@ const pecas = desenhar([
   caixa([12.6, 8.2, 0], [2.4, 0.9, 0.6]),
 ]);
 
-const marcadores = equipamentos.map((e) => {
-  const [x, y, z] = e.posicao;
-  return {
-    codigo: e.codigo,
-    alvo: ponto(x, y, z),
-    etiqueta: ponto(x, y, z + 2.1),
-    caminho: `M${e.caminho.map((p) => ponto(...p).join(' ')).join('L')}`,
-  };
-});
+const linha = (lista: [number, number, number?][]) =>
+  `M${lista.map((p) => ponto(...p).join(' ')).join('L')}`;
+const fluxo = linha([
+  [2.75, 3.1, 0.5],
+  [2.75, 1.5, 0.5],
+  [2.25, 1.5, 0.5],
+]);
 ---
 
-<svg class="planta" viewBox="30 36 938 604" role="img" aria-label={Astro.props.descricao}>
+<svg
+  class="planta"
+  viewBox={inicio.viewBox}
+  style={`--zoom:${inicio.zoom}`}
+  role="img"
+  aria-label={Astro.props.descricao}
+>
   <polygon
     class="laje"
     points={pontos([
@@ -84,8 +107,7 @@ const marcadores = equipamentos.map((e) => {
   ></polygon>
   {Object.entries(salas).map(([nome, [a, b, c, d]]) => (
     <polygon
-      class:list={['sala', { ativo: nome === equipamentos[0].sala }]}
-      data-sala={nome}
+      class:list={['sala', nome]}
       points={pontos([
         [a, b],
         [c, b],
@@ -95,27 +117,36 @@ const marcadores = equipamentos.map((e) => {
     />
   ))}
   <Fragment set:html={pecas} />
-  {marcadores.map(({ codigo, alvo, etiqueta, caminho }, i) => (
-    <g class:list={['marcador', { ativo: i === 0 }]} data-equipamento={codigo}>
-      <path class="caminho" pathLength="1" d={caminho} />
-      <path class="haste" d={`M${alvo}L${etiqueta}`} />
-      <circle class="halo" cx={alvo[0]} cy={alvo[1]} r="17" />
-      <circle class="ponto" cx={alvo[0]} cy={alvo[1]} r="6.5" />
-      <g class="etiqueta">
-        <rect x={etiqueta[0] - 39} y={etiqueta[1] - 30} width="78" height="32" rx="16" />
-        <text x={etiqueta[0]} y={etiqueta[1] - 8.5}>
-          {codigo}
-        </text>
-      </g>
-      <circle class="toque" cx={alvo[0]} cy={alvo[1]} r="24" />
-    </g>
-  ))}
+  <path class="fluxo" d={fluxo}></path>
+  <path class="caminho" pathLength="1" d={linha(historia.caminho)}></path>
+  <circle class="tecnico" r="10"></circle>
+  <circle class="onda" cx={alvo[0]} cy={alvo[1]} r="17"></circle>
+  <g class="etiqueta" transform={`translate(${alvo}) scale(${inicio.etiqueta})`}>
+    <path d="M-24 0H-44"></path>
+    <rect x="-194" y="-20" width="150" height="40" rx="20"></rect>
+    <text x="-61" y="6.5">
+      {Astro.props.etiqueta}
+    </text>
+  </g>
 </svg>
 
 <style is:global>
   .planta {
+    /* Ao aproximar a câmera, as bordas somem aos poucos. */
+    --borda: calc(var(--zoom) * 18%);
     width: 100%;
     height: auto;
+    max-height: max(20rem, calc(100svh - 24rem));
+    mask:
+      linear-gradient(
+        90deg,
+        transparent,
+        #000 var(--borda),
+        #000 calc(100% - var(--borda)),
+        transparent
+      ),
+      linear-gradient(transparent, #000 var(--borda), #000 calc(100% - var(--borda)), transparent);
+    mask-composite: intersect;
   }
   .laje {
     fill: var(--laje);
@@ -127,8 +158,14 @@ const marcadores = equipamentos.map((e) => {
     fill: var(--sala);
     transition: fill 0.4s;
   }
-  .sala.ativo {
+  [data-clima='azul'] .sala.bombas {
     fill: var(--sala-ativa);
+  }
+  [data-clima='laranja'] .sala.bombas {
+    fill: color-mix(in srgb, var(--laranja) 26%, var(--sala));
+  }
+  [data-clima='verde'] .sala.bombas {
+    fill: color-mix(in srgb, var(--verde) 20%, var(--sala));
   }
   .obj-t {
     fill: var(--obj-t);
@@ -148,43 +185,37 @@ const marcadores = equipamentos.map((e) => {
   .par-r {
     fill: var(--par-r);
   }
-  .marcador {
-    cursor: pointer;
-  }
-  .toque {
-    fill: transparent;
-  }
-  .ponto {
-    fill: var(--superficie);
-    stroke: var(--texto);
-    stroke-width: 3;
-  }
-  .marcador:hover .ponto {
+  .agua {
     fill: var(--azul);
   }
-  .halo,
-  .haste,
-  .etiqueta {
+  .agua-sombra {
+    fill: #0003;
+  }
+  .agua-topo {
+    fill: color-mix(in srgb, var(--azul) 65%, #fff);
+  }
+  .bomba-t {
+    fill: var(--cor-bomba);
+  }
+  .bomba-l {
+    fill: color-mix(in srgb, var(--cor-bomba) 80%, #000);
+  }
+  .bomba-r {
+    fill: color-mix(in srgb, var(--cor-bomba) 62%, #000);
+  }
+  .giro {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 3.5;
+    stroke-dasharray: 1 1;
+  }
+  .fluxo {
+    fill: none;
+    stroke: color-mix(in srgb, var(--azul) 55%, #fff);
+    stroke-width: 5;
+    stroke-dasharray: 9 9;
+    stroke-linejoin: round;
     opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .halo {
-    fill: var(--laranja);
-    fill-opacity: 0.25;
-    stroke: var(--laranja);
-    stroke-width: 2;
-  }
-  .haste {
-    stroke: var(--texto);
-    stroke-width: 2;
-  }
-  .etiqueta rect {
-    fill: var(--texto);
-  }
-  .etiqueta text {
-    fill: var(--fundo);
-    font: 400 17px var(--mono);
-    text-anchor: middle;
   }
   .caminho {
     fill: none;
@@ -193,29 +224,37 @@ const marcadores = equipamentos.map((e) => {
     stroke-linejoin: round;
     stroke-linecap: round;
     stroke-dasharray: 1;
-    stroke-dashoffset: 1;
     opacity: 0;
   }
-  .marcador.ativo .caminho {
-    opacity: 1;
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 1.1s cubic-bezier(0.3, 0.7, 0.2, 1);
+  .tecnico {
+    fill: #fff;
+    stroke: var(--azul);
+    stroke-width: 6;
+    opacity: 0;
   }
-  .marcador.ativo :is(.halo, .haste, .etiqueta) {
-    opacity: 1;
+  .onda {
+    fill: none;
+    stroke: var(--cor-bomba);
+    stroke-width: 3;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
   }
-  .marcador.ativo .ponto {
-    fill: var(--laranja);
-    stroke: var(--superficie);
+  .etiqueta path {
+    stroke: var(--texto);
+    stroke-width: 2;
   }
-  @media (max-width: 44rem) {
-    .etiqueta text {
-      font-size: 26px;
-    }
-    .etiqueta rect {
-      transform-box: fill-box;
-      transform-origin: 50% 60%;
-      transform: scale(1.55);
+  .etiqueta rect {
+    fill: var(--texto);
+  }
+  .etiqueta text {
+    fill: var(--fundo);
+    font: 500 19px var(--letra);
+    text-anchor: end;
+  }
+  @media (max-width: 62rem) {
+    .planta {
+      max-height: none;
     }
   }
 </style>

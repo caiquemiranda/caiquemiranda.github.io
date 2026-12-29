@@ -11,6 +11,8 @@ export default defineConfig({
     baseURL: `http://localhost:${porta}`,
     // Para usar o Edge ou o Chrome já instalado: PW_CHANNEL=msedge
     channel: process.env['PW_CHANNEL'],
+    // A animação da abertura fica parada, menos nos testes que tratam dela.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   webServer: {
     command: `npm run preview -- --port ${porta}`,

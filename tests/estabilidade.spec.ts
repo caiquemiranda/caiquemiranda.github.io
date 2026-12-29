@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
 for (const largura of [1280, 412]) {
   for (const pagina of ['/', '/en/']) {
     test(`${pagina} não se move quando a fonte demora, em ${largura}px`, async ({ page }) => {
