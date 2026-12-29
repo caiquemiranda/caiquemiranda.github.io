@@ -1,8 +1,10 @@
 # caiquemiranda.github.io
 
-Código do meu portfólio, em português e inglês. Feito com [Astro](https://astro.build/) e TypeScript.
+[![Verificações](https://github.com/caiquemiranda/caiquemiranda.github.io/actions/workflows/verificacoes.yml/badge.svg)](https://github.com/caiquemiranda/caiquemiranda.github.io/actions/workflows/verificacoes.yml)
 
-> Em construção: a estrutura está pronta. Faltam o design, o conteúdo e a publicação automática.
+Código do meu portfólio, em português e inglês: **[caiquemiranda.github.io](https://caiquemiranda.github.io/)**
+
+Feito com [Astro](https://astro.build/) e TypeScript. A planta da página inicial é SVG gerado no build, sem biblioteca 3D.
 
 ## Como rodar
 
@@ -42,7 +44,11 @@ $env:PW_CHANNEL = 'msedge'
 $env:CHROME_PATH = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 ```
 
-O GitHub Actions roda tudo a cada PR.
+O GitHub Actions roda tudo a cada PR. O CodeQL procura falhas de segurança no código, e o Dependabot propõe atualizações das dependências.
+
+## Publicação
+
+Cada merge na `main` passa pelas verificações e vai para o GitHub Pages. Se uma verificação falhar, o site no ar não muda.
 
 ## Usar um domínio próprio
 
