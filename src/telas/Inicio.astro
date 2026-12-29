@@ -1,24 +1,150 @@
 ---
+import Camadas from '@/components/Camadas.astro';
+import CartaoSistema from '@/components/CartaoSistema.astro';
+import Demonstracao from '@/components/Demonstracao.astro';
 import ListaProjetos from '@/components/ListaProjetos.astro';
+import Planta from '@/components/Planta.astro';
 import { rotas } from '@/i18n/rotas';
 import { textos, type Idioma } from '@/i18n/textos';
 import Base from '@/layouts/Base.astro';
 import { perfil } from '@/lib/perfil';
+import { listarProjetos } from '@/lib/projetos';
 
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = textos[idioma];
+const projetos = await listarProjetos(idioma);
+const industriais = projetos.filter((p) => p.data.area === 'industrial');
+const outros = projetos.filter((p) => p.data.area !== 'industrial');
 ---
 
 <Base idioma={idioma} enderecos={rotas.inicio}>
-  <h1>{t.chamada}</h1>
-  <p>
-    <strong>{perfil.nome}</strong>, {t.foco}.
-  </p>
-  <p>
-    <a href={rotas.projetos[idioma]}>{t.verProjetos}</a>
-    <a href={perfil.github}>GitHub</a>
-    <a href={perfil.linkedin}>LinkedIn</a>
-  </p>
-  <h2>{t.projetos}</h2>
-  <ListaProjetos idioma={idioma} nivelTitulo="h3" />
+  <div class="largura">
+    <div class="abertura">
+      <div>
+        <h1>
+          {t.chamada.inicio} <span class="azul">{t.verbos.localizar}</span>,{' '}
+          <span class="laranja">{t.verbos.analisar}</span> {t.chamada.juncao}{' '}
+          <span class="verde">{t.verbos.resolver}</span>
+        </h1>
+        <p class="quem">
+          <strong>{perfil.nome}</strong>, {t.foco}.
+        </p>
+        <div class="botoes">
+          <a href="#projetos">{t.verProjetos}</a>
+          <a href={perfil.github}>GitHub</a>
+          <a href={perfil.linkedin}>LinkedIn</a>
+        </div>
+      </div>
+      <Planta descricao={t.demonstracao.planta} />
+    </div>
+    <Demonstracao idioma={idioma} />
+  </div>
+
+  <div id="projetos">
+    {industriais.length > 0 && (
+      <section class="largura secao">
+        <h2 class="titulo">{t.sistemas.titulo}</h2>
+        <p class="intro">{t.sistemas.intro}</p>
+        <div class="sistemas">
+          {industriais.map((projeto) => (
+            <CartaoSistema idioma={idioma} projeto={projeto} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="largura secao">
+      <h2 class="titulo">{t.publicados}</h2>
+      <ListaProjetos idioma={idioma} projetos={outros} />
+    </section>
+  </div>
+
+  <section class="largura secao nuvem">
+    <div>
+      <h2 class="titulo">{t.nuvem.titulo}</h2>
+      <p class="intro">{t.nuvem.intro}</p>
+      <dl>
+        {t.nuvem.camadas.map(([nome, papel]) => (
+          <div>
+            <dt>{nome}</dt>
+            <dd>{papel}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <Camadas />
+  </section>
 </Base>
+
+<style>
+  .abertura {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1rem;
+    align-items: center;
+    padding-top: clamp(1rem, 3vh, 2.5rem);
+  }
+  h1 {
+    font-size: clamp(2.6rem, 4.55vw, 5.2rem);
+    line-height: 0.99;
+    letter-spacing: -0.05em;
+  }
+  .quem {
+    font-size: 1.25rem;
+    line-height: 1.4;
+    margin: 1.5rem 0 1.75rem;
+    max-width: 34ch;
+    color: var(--suave);
+  }
+  .quem strong {
+    color: var(--texto);
+    font-weight: 600;
+  }
+  .sistemas {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+  .nuvem {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .nuvem > :global(svg) {
+    height: min(46rem, 90vh);
+    margin: auto;
+  }
+  dl {
+    margin-top: 2rem;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 0.1rem 1rem;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--linha);
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    color: var(--suave);
+  }
+  @media (max-width: 62rem) {
+    .abertura,
+    .nuvem {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .nuvem > :global(svg) {
+      height: auto;
+      width: min(100%, 20rem);
+    }
+  }
+  @media (max-width: 44rem) {
+    dl > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

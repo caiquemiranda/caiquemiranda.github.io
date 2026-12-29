@@ -21,7 +21,7 @@ test('todos os links funcionam', async ({ page, request, baseURL }) => {
     }
   }
 
-  const origem = new URL(baseURL!).origin;
+  const origem = new URL(baseURL ?? '').origin;
   const externos: string[] = [];
   for (const [href, pagina] of links) {
     const url = new URL(href);

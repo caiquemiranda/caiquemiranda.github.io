@@ -8,14 +8,16 @@ const { pt, en } = textos;
 ---
 
 <Base idioma="pt" enderecos={rotas.inicio} titulo={pt.naoEncontrada} indexar={false}>
-  <h1>{pt.naoEncontrada}</h1>
-  <p>
-    {pt.naoEncontradaTexto} <a href={rotas.inicio.pt}>{pt.voltarInicio}</a>
-  </p>
-  <div lang="en">
-    <h2>{en.naoEncontrada}</h2>
+  <div class="largura" style="padding-top: 3rem">
+    <h1 class="titulo">{pt.naoEncontrada}</h1>
     <p>
-      {en.naoEncontradaTexto} <a href={rotas.inicio.en}>{en.voltarInicio}</a>
+      {pt.naoEncontradaTexto} <a href={rotas.inicio.pt}>{pt.voltarInicio}</a>
     </p>
+    <div lang="en" style="margin-top: 2.5rem">
+      <h2>{en.naoEncontrada}</h2>
+      <p>
+        {en.naoEncontradaTexto} <a href={rotas.inicio.en}>{en.voltarInicio}</a>
+      </p>
+    </div>
   </div>
 </Base>

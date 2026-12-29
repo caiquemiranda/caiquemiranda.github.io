@@ -15,3 +15,13 @@ for (const pagina of paginas.filter((p) => p !== '/404.html')) {
     await expect(page).toHaveURL(pagina);
   });
 }
+
+for (const [pagina, chamada] of [
+  ['/', 'Software para o técnico localizar, analisar e resolver'],
+  ['/en/', 'Software that helps technicians locate, analyze and resolve'],
+] as const) {
+  test(`chamada de ${pagina}`, async ({ page }) => {
+    await page.goto(pagina);
+    await expect(page.locator('h1')).toHaveText(chamada);
+  });
+}

@@ -1,0 +1,183 @@
+---
+import { equipamentos } from '@/dados/demonstracao';
+import { rotaProjeto } from '@/i18n/rotas';
+import { textos, type Idioma } from '@/i18n/textos';
+import type { Projeto } from '@/lib/projetos';
+import MapaFalhas from './MapaFalhas.astro';
+
+interface Props {
+  idioma: Idioma;
+  projeto: Projeto;
+}
+
+const { idioma, projeto } = Astro.props;
+const { data, slug } = projeto;
+const t = textos[idioma].sistemas;
+const exemplo = equipamentos[0];
+const d = exemplo.textos[idioma];
+const hora = (h: number) => (idioma === 'pt' ? `${h}h` : `${h}:00`);
+---
+
+<article class={data.visual}>
+  <div>
+    <h3>
+      <a href={rotaProjeto(slug)[idioma]}>{data.titulo}</a>
+    </h3>
+    <p>{data.resumo}</p>
+  </div>
+  {data.visual === 'localizador' && (
+    <ul>
+      {equipamentos.map((e) => (
+        <li>
+          <span class="codigo">{e.codigo}</span>
+          <span>{e.textos[idioma].nome}</span>
+          <span class="lugar">{e.textos[idioma].sala}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+  {data.visual === 'falhas' && <MapaFalhas descricao={t.mapa} hora={hora} />}
+  {data.visual === 'ordens' && (
+    <div class="os">
+      <strong>{t.os}</strong>
+      <dl>
+        {[
+          [t.equipamento, `${d.nome} ${exemplo.codigo}`],
+          [t.local, d.local],
+          [t.ocorrencia, d.analise],
+          [t.acao, d.acao],
+        ].map(([rotulo, valor]) => (
+          <div>
+            <dt>{rotulo}</dt>
+            <dd>{valor}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )}
+</article>
+
+<style>
+  article {
+    grid-column: span 6;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: clamp(1.4rem, 2.6vw, 2.5rem);
+    border: 1px solid var(--linha);
+    border-radius: 1.75rem;
+    background: var(--superficie);
+    overflow: hidden;
+  }
+  article > :nth-child(2) {
+    margin-top: auto;
+  }
+  h3 {
+    font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+    margin-bottom: 0.6rem;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    color: inherit;
+    text-decoration: underline;
+  }
+  p {
+    max-width: 44ch;
+  }
+  .localizador {
+    grid-column: span 7;
+    border-color: transparent;
+    background: #2145e0;
+    color: #fff;
+  }
+  .falhas {
+    grid-column: span 5;
+  }
+  .ordens {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    border-color: transparent;
+    background: #0c5a3c;
+    color: #fff;
+  }
+  :is(.localizador, .ordens) :focus-visible {
+    outline-color: #fff;
+  }
+  ul {
+    list-style: none;
+    padding: 0.4rem;
+    border-radius: 1rem;
+    background: #fff;
+    color: #0b1328;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 5.2rem 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 1.05rem 0.9rem;
+    border-radius: 0.7rem;
+    font-size: 1.0625rem;
+  }
+  li:first-child {
+    background: #e3e9ff;
+  }
+  .codigo {
+    font: 400 0.9375rem var(--mono);
+  }
+  .lugar,
+  dt {
+    color: #4a556f;
+  }
+  .os {
+    padding: clamp(1.1rem, 2vw, 1.75rem);
+    border-radius: 1rem;
+    background: #fff;
+    color: #0b1328;
+  }
+  strong {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin-top: 1rem;
+  }
+  dt {
+    font-size: 0.9375rem;
+  }
+  dd {
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  @media (max-width: 62rem) {
+    article,
+    .localizador,
+    .falhas {
+      grid-column: 1/-1;
+    }
+    .ordens {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 44rem) {
+    li {
+      grid-template-columns: 4.2rem 1fr;
+      gap: 0 0.75rem;
+      padding-block: 0.8rem;
+    }
+    .lugar {
+      grid-column: 2;
+      font-size: 0.9375rem;
+    }
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
