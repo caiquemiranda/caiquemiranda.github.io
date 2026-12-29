@@ -1,4 +1,4 @@
-name: Verificações
+name: Verificações e publicação
 
 on:
   pull_request:
@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: verificacoes-${{ github.ref }}
-  cancel-in-progress: true
+  # Na main, uma publicação em andamento termina antes da próxima.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   verificar:
@@ -38,3 +39,23 @@ jobs:
         run: npm test
       - name: Desempenho
         run: npm run lighthouse
+      # Publica exatamente os arquivos que passaram nas verificações.
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
