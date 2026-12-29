@@ -29,6 +29,7 @@ A lista e a página de detalhes são criadas sozinhas. O build para e mostra o m
 | Comando                | O que confere                                                                 |
 | ---------------------- | ----------------------------------------------------------------------------- |
 | `npm run format:check` | Formatação                                                                    |
+| `npm run lint`         | Erros comuns e padrão do código, com ESLint                                   |
 | `npm run check`        | Tipos e campos dos projetos                                                   |
 | `npm run build`        | Geração do site em `dist/`                                                    |
 | `npm test`             | Links, idiomas, acessibilidade e largura no celular, nos temas claro e escuro |
