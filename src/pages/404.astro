@@ -1,0 +1,21 @@
+---
+import { rotas } from '@/i18n/rotas';
+import { textos } from '@/i18n/textos';
+import Base from '@/layouts/Base.astro';
+
+// O GitHub Pages usa um único 404 para o site todo, então ele traz os dois idiomas.
+const { pt, en } = textos;
+---
+
+<Base idioma="pt" enderecos={rotas.inicio} titulo={pt.naoEncontrada} indexar={false}>
+  <h1>{pt.naoEncontrada}</h1>
+  <p>
+    {pt.naoEncontradaTexto} <a href={rotas.inicio.pt}>{pt.voltarInicio}</a>
+  </p>
+  <div lang="en">
+    <h2>{en.naoEncontrada}</h2>
+    <p>
+      {en.naoEncontradaTexto} <a href={rotas.inicio.en}>{en.voltarInicio}</a>
+    </p>
+  </div>
+</Base>

@@ -1,0 +1,73 @@
+---
+import '@/styles/base.css';
+import { rotas, type Enderecos } from '@/i18n/rotas';
+import { textos, type Idioma } from '@/i18n/textos';
+import { perfil } from '@/lib/perfil';
+
+interface Props {
+  idioma: Idioma;
+  enderecos: Enderecos;
+  titulo?: string;
+  descricao?: string;
+  indexar?: boolean;
+}
+
+const { idioma, enderecos, titulo, descricao, indexar = true } = Astro.props;
+const t = textos[idioma];
+const outro: Idioma = idioma === 'pt' ? 'en' : 'pt';
+const absoluto = (caminho: string) => new URL(caminho, Astro.site).href;
+const atual = (caminho: string) => (caminho === enderecos[idioma] ? ('page' as const) : undefined);
+---
+
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo ? `${titulo} | ${perfil.nome}` : `${perfil.nome} | ${t.foco}`}</title>
+    <meta name="description" content={descricao ?? `${perfil.nome}. ${t.foco}.`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {indexar ? (
+      <>
+        <link rel="canonical" href={absoluto(enderecos[idioma])} />
+        <link rel="alternate" hreflang="pt-BR" href={absoluto(enderecos.pt)} />
+        <link rel="alternate" hreflang="en" href={absoluto(enderecos.en)} />
+        <link rel="alternate" hreflang="x-default" href={absoluto(enderecos.pt)} />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">
+      {t.pularConteudo}
+    </a>
+    <header>
+      <a href={rotas.inicio[idioma]} aria-current={atual(rotas.inicio[idioma])}>
+        {perfil.nome}
+      </a>
+      <nav aria-label={t.navegacao}>
+        <a href={rotas.projetos[idioma]} aria-current={atual(rotas.projetos[idioma])}>
+          {t.projetos}
+        </a>
+        <a href={rotas.sobre[idioma]} aria-current={atual(rotas.sobre[idioma])}>
+          {t.sobre}
+        </a>
+        <a href="#contato">{t.contato}</a>
+        <a href={enderecos[outro]} lang={textos[outro].lang} hreflang={textos[outro].lang}>
+          {t.outroIdioma}
+        </a>
+      </nav>
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <footer id="contato">
+      <h2>{t.contato}</h2>
+      <nav aria-label={t.contato}>
+        <a href={perfil.linkedin}>LinkedIn</a>
+        <a href={perfil.github}>GitHub</a>
+      </nav>
+    </footer>
+  </body>
+</html>
