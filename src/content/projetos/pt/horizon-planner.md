@@ -6,7 +6,7 @@ problema: Enxergar anos de planejamento e as tarefas da semana sem trocar de fer
 solucao: Uma linha do tempo única com zoom contínuo. Cada projeto abre um cronograma com tarefas, dependências e previsão de término.
 tecnologias: [TypeScript, React, Zustand, Zod, Vite, Vitest, Playwright]
 situacao: publicado
-ordem: 2
+ordem: 5
 codigo: https://github.com/caiquemiranda/horizon-planner
 demo: https://caiquemiranda.github.io/horizon-planner/
 imagem:

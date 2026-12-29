@@ -1,0 +1,82 @@
+---
+import { criarIso, type Peca } from '@/lib/iso';
+
+const andares = 5;
+const distancia = 108;
+
+const camadas = Array.from({ length: andares }, (_, i) => {
+  const { ponto, caixa, cilindro, desenhar } = criarIso(30, 250, 545 - i * distancia);
+  const conteudo: Peca[][] = [
+    // Equipamento
+    [
+      cilindro([1.5, 1.6, 0], 0.7, 1.1),
+      caixa([3, 1, 0], [1.6, 1, 0.5]),
+      cilindro([5.2, 4.2, 0], 0.5, 0.6),
+      caixa([1.2, 4, 0], [2, 0.9, 0.4]),
+    ],
+    // CLP e seus módulos
+    [0, 1, 2, 3, 4].map((k) =>
+      caixa([1 + k * 0.95, 2.3, 0], [0.8, 1.6, k ? 0.8 : 1.15], k === 2 ? 'dest' : 'obj'),
+    ),
+    // Leituras
+    [0, 1, 2, 3, 4, 5].flatMap((k) =>
+      [1.2, 3, 4.8].map((y, n) =>
+        cilindro(
+          [0.9 + k * 0.95, y, 0],
+          0.16,
+          0.12 + ((k * 3 + n * 2) % 5) * 0.16,
+          (k + n) % 4 ? 'obj' : 'dest',
+        ),
+      ),
+    ),
+    // Banco de dados
+    [
+      cilindro([1.7, 1.8, 0], 0.85, 1.05),
+      cilindro([4.4, 1.8, 0], 0.85, 1.05, 'dest'),
+      cilindro([1.7, 4.4, 0], 0.85, 1.05),
+      cilindro([4.4, 4.4, 0], 0.85, 1.05),
+    ],
+    // Análises na nuvem
+    [0.4, 0.8, 0.6, 1.2, 1.6].map((h, k) =>
+      caixa([0.9 + k, 2.4, 0], [0.7, 1.2, h], k === 4 ? 'dest' : 'obj'),
+    ),
+  ];
+  const [x, y] = ponto(6.3, 6.3);
+  return {
+    svg: desenhar([caixa([0, 0, -0.22], [6.3, 6.3, 0.22], 'base')]) + desenhar(conteudo[i] ?? []),
+    fio: i < andares - 1 ? `M${x} ${y - 4}V${y - distancia + 4}` : undefined,
+  };
+});
+---
+
+<svg viewBox="70 40 360 735" aria-hidden="true">
+  {camadas.map(({ svg, fio }) => (
+    <g>
+      <Fragment set:html={svg} />
+      {fio && <path class="fio" d={fio} />}
+    </g>
+  ))}
+</svg>
+
+<style is:global>
+  .base-t {
+    fill: var(--sala);
+  }
+  .base-l,
+  .base-r {
+    fill: var(--laje);
+  }
+  .dest-t {
+    fill: var(--azul);
+  }
+  .dest-l,
+  .dest-r {
+    fill: color-mix(in srgb, var(--azul) 72%, #0b1328);
+  }
+  .fio {
+    stroke: var(--azul);
+    stroke-width: 3;
+    stroke-dasharray: 3 7;
+    stroke-linecap: round;
+  }
+</style>

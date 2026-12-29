@@ -1,0 +1,65 @@
+---
+interface Props {
+  descricao: string;
+  /** Rótulo das horas, como "6h" ou "6:00". */
+  hora: (h: number) => string;
+}
+
+const { descricao, hora } = Astro.props;
+const dias = 14;
+
+// Dados fictícios, sempre iguais: falhas quase diárias entre 2h e 4h e algumas soltas.
+let semente = 2024;
+const sorteio = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+const celulas = Array.from({ length: dias * 24 }, (_, i) => {
+  const h = i % 24;
+  const n = sorteio();
+  const nivel = h === 2 || h === 3 ? (n > 0.6 ? 3 : n > 0.22 ? 2 : 0) : n > 0.965 ? 1 : 0;
+  return { x: h * 20, y: Math.floor(i / 24) * 20, nivel };
+});
+---
+
+<svg viewBox="-34 -26 514 308" role="img" aria-label={descricao}>
+  {[0, 6, 12, 18].map((h) => (
+    <text x={h * 20} y="-9">
+      {hora(h)}
+    </text>
+  ))}
+  <text x="-34" y="13">
+    1
+  </text>
+  <text x="-34" y="273">
+    {dias}
+  </text>
+  {celulas.map(({ x, y, nivel }) => (
+    <rect x={x} y={y} width="17" height="17" rx="4" class={`n${nivel}`} />
+  ))}
+  <rect class="foco" x="37.5" y="-3.5" width="42" height="284" rx="8"></rect>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+  }
+  text {
+    font-size: 14px;
+    fill: var(--suave);
+  }
+  .n0 {
+    fill: var(--piso);
+  }
+  .n1 {
+    fill: #ffb79c;
+  }
+  .n2 {
+    fill: #ff855a;
+  }
+  .n3 {
+    fill: #ff5b24;
+  }
+  .foco {
+    fill: none;
+    stroke: var(--texto);
+    stroke-width: 2.5;
+  }
+</style>

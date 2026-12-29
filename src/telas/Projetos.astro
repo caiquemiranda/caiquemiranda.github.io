@@ -3,13 +3,23 @@ import ListaProjetos from '@/components/ListaProjetos.astro';
 import { rotas } from '@/i18n/rotas';
 import { textos, type Idioma } from '@/i18n/textos';
 import Base from '@/layouts/Base.astro';
+import { listarProjetos } from '@/lib/projetos';
 
 const { idioma } = Astro.props as { idioma: Idioma };
 const t = textos[idioma];
+const projetos = await listarProjetos(idioma);
 ---
 
 <Base idioma={idioma} enderecos={rotas.projetos} titulo={t.projetos} descricao={t.introProjetos}>
-  <h1>{t.projetos}</h1>
-  <p>{t.introProjetos}</p>
-  <ListaProjetos idioma={idioma} />
+  <div class="largura">
+    <h1 class="titulo">{t.projetos}</h1>
+    <p class="intro">{t.introProjetos}</p>
+    <ListaProjetos idioma={idioma} projetos={projetos} nivel="h2" />
+  </div>
 </Base>
+
+<style>
+  h1 {
+    margin-top: clamp(1.5rem, 4vw, 4rem);
+  }
+</style>

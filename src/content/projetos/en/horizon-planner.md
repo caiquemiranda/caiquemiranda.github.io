@@ -6,7 +6,7 @@ problema: Seeing years of planning and this week's tasks without switching tools
 solucao: A single timeline with continuous zoom. Each project opens a schedule with tasks, dependencies and a finish forecast.
 tecnologias: [TypeScript, React, Zustand, Zod, Vite, Vitest, Playwright]
 situacao: publicado
-ordem: 2
+ordem: 5
 codigo: https://github.com/caiquemiranda/horizon-planner
 demo: https://caiquemiranda.github.io/horizon-planner/
 imagem:

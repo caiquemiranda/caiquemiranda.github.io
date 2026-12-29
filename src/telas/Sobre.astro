@@ -7,8 +7,59 @@ const { idioma } = Astro.props as { idioma: Idioma };
 const t = textos[idioma];
 ---
 
-<!-- Volta a ser indexada quando o conteúdo real entrar. -->
-<Base idioma={idioma} enderecos={rotas.sobre} titulo={t.sobre} indexar={false}>
-  <h1>{t.sobre}</h1>
-  <p>{t.sobreEmBreve}</p>
+<Base idioma={idioma} enderecos={rotas.sobre} titulo={t.sobre} descricao={t.sobreTexto[0]}>
+  <div class="largura">
+    <h1 class="titulo">{t.sobre}</h1>
+    {t.sobreTexto.map((paragrafo) => (
+      <p>{paragrafo}</p>
+    ))}
+    <h2>{t.tecnologias}</h2>
+    <dl>
+      {t.tecnologiasPorArea.map(([area, nomes]) => (
+        <div>
+          <dt>{area}</dt>
+          <dd>{nomes}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
 </Base>
+
+<style>
+  h1 {
+    margin-block: clamp(1.5rem, 4vw, 4rem) 1.5rem;
+  }
+  p {
+    max-width: 46ch;
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    line-height: 1.45;
+  }
+  p + p {
+    margin-top: 1.1rem;
+  }
+  h2 {
+    font-size: clamp(1.7rem, 2.6vw, 2.25rem);
+    margin: clamp(3rem, 6vw, 5rem) 0 1.25rem;
+  }
+  dl {
+    max-width: 60rem;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 17rem 1fr;
+    gap: 0.1rem 1rem;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--linha);
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    color: var(--suave);
+  }
+  @media (max-width: 44rem) {
+    dl > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
